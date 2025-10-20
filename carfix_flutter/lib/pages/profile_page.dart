@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -100,6 +101,12 @@ class _SettingsList extends StatelessWidget {
         _tile(context, icon: Icons.query_stats, title: 'الإحصائيات'),
         _tile(context, icon: Icons.settings_outlined, title: 'الإعدادات العامة'),
         _tile(context, icon: Icons.place_outlined, title: 'إضافة ورشتي'),
+        const SizedBox(height: 12),
+        const Divider(height: 1),
+        const SizedBox(height: 12),
+        const Text('الدعم'),
+        const SizedBox(height: 8),
+        const SupportCallTile(phoneNumber: '+966555555555'),
       ],
     );
   }
@@ -113,6 +120,35 @@ class _SettingsList extends StatelessWidget {
         subtitle: subtitle != null ? Text(subtitle) : null,
         trailing: const Icon(Icons.chevron_left),
         onTap: () {},
+      ),
+    );
+  }
+}
+
+class SupportCallTile extends StatelessWidget {
+  final String phoneNumber;
+  const SupportCallTile({super.key, required this.phoneNumber});
+
+  Future<void> _launchDialer(BuildContext context) async {
+    final uri = Uri(scheme: 'tel', path: phoneNumber);
+    final can = await canLaunchUrl(uri);
+    if (can) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر فتح تطبيق الهاتف')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      child: ListTile(
+        leading: const Icon(Icons.phone),
+        title: const Text('الاتصال بالدعم'),
+        subtitle: Text(phoneNumber),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: () => _launchDialer(context),
       ),
     );
   }
